@@ -1,6 +1,6 @@
 # Reads cached embeddings produced by embed_and_cache_polar_pairs /
 # embed_and_cache_cv_sentences, constructs the differential embedding matrix,
-# runs mixOmics::plsda or ::splsda model including cv hyperparameter tuning,
+# runs ::splsda model including cv hyperparameter tuning, 
 # estimates generalization with nested CV,
 # returns a named list.
 
@@ -12,7 +12,7 @@ source(here::here("eposcoring", "r", "utils.R"))
 
 
 # ---------------------------------------------------------------------------
-# run_plsda_cv
+# run_splsda_cv
 # ---------------------------------------------------------------------------
 
 
@@ -44,8 +44,8 @@ run_plsda_cv <- function(
 ) {
 
   # ---- 0. Sanity checks on arguments --------------------------------------
-  if (!classifier %in% c("plsda", "splsda"))
-    stop(sprintf("classifier must be 'plsda' or 'splsda'; got '%s'.", classifier))
+  if (!classifier %in% c("splsda"))
+    stop(sprintf("classifier must be 'splsda'; got '%s'.", classifier))
   if (length(polar_cats) != 2L)
     stop("polar_cats must have exactly 2 elements (the projection poles).")
   if (is.null(class_levels)) class_levels <- polar_cats
@@ -83,7 +83,7 @@ run_plsda_cv <- function(
                  id_col, paste(names(eval_tbl), collapse = ", ")))
 
   # Consistency check on labels in cv data and class_levels:
-  unknown   <- setdiff(unique(eval_tbl$true_cat), class_levels)
+  unknown <- setdiff(unique(eval_tbl$true_cat), class_levels)
   if (length(unknown) > 0L)
     stop(sprintf("eval_tbl$true_cat has labels not in class_levels: %s",
                  paste(unknown, collapse = ", ")))
@@ -99,13 +99,12 @@ run_plsda_cv <- function(
   row_lookup <- match(eval_ids, cv_ids)
   cv_subset  <- cv_embs[row_lookup, , drop = FALSE]                    # (n_eval, emb_dim)
   cv_subset  <- sweep(cv_subset, 1, sqrt(rowSums(cv_subset^2)), "/")   # row-l2-normalize cv data
-  X_cv       <- cv_subset %*% t(P)                              # (n_eval, n_pairs)
+  X_cv       <- cv_subset %*% t(P)                                     # (n_eval, n_pairs)
   X_cv       <- sweep(X_cv, 1, sqrt(rowSums(X_cv^2)), "/")
   if (!is.null(pair_names) && length(pair_names) == ncol(X_cv)) {
     colnames(X_cv) <- make.names(pair_names, unique = TRUE)
   } else {
     colnames(X_cv) <- paste0("X", seq_len(ncol(X_cv)))
-  }
   y_cv      <- factor(eval_tbl$true_cat, levels = class_levels)
 
 
@@ -124,23 +123,15 @@ run_plsda_cv <- function(
   }
 
 
-  # ---- 6. Helper: fit plsda / splsda ---------------------------------------
+  # ---- 6. Helper: fit splsda ---------------------------------------
   .fit_model <- function(X_tr, y_tr, K, keepX = NULL) {
     y_fac <- factor(as.character(y_tr), levels = class_levels)
-    if (classifier == "splsda") {
-      splsda(X_tr, y_fac, ncomp = K, keepX = keepX)
-    } else {
-      plsda(X_tr, y_fac, ncomp = K)
-    }
+    splsda(X_tr, y_fac, ncomp = K, keepX = keepX)
   }
 
 
   # ---- 7. Helper: predict using a distance metric --------------------------
   .predict_labels <- function(model, X_te, dist = dist_measure, K) {
-    # cat(sprintf("  [.predict_labels] dim(X_te)=%dx%d  colnames(X_te)[1:3]=%s  |  model colnames[1:3]=%s\n",
-    #             nrow(X_te), ncol(X_te),
-    #             paste(head(colnames(X_te), 3), collapse = ","),
-    #             paste(head(colnames(model$X), 3), collapse = ",")))
     pred_obj  <- predict(model, newdata = X_te)
     class_mat <- pred_obj$class[[dist]]   # matrix: n_test × ncomp
     as.character(class_mat[, K])          # last component = K
@@ -150,9 +141,7 @@ run_plsda_cv <- function(
   # ---- 8. Inner CV for plsda: select K by balanced accuracy ----------------
   .inner_cv <- function(X_tr, y_tr) {
     if (is.null(max_k)) max_k <- .max_k(nrow(X_tr))
-    # max_k   <- .max_k(nrow(X_tr))
     folds_i <- stratified_kfold(as.character(y_tr), n_splits = n_inner_splits, seed = NULL)
-    # message(sprintf("    Created %d inner folds with stratification.", n_inner_splits))
     rows <- lapply(seq_len(max_k), function(K) {
       scores <- vapply(folds_i, function(fold) {
         if (isTRUE(oversample_mnrty)) {        
@@ -166,7 +155,6 @@ run_plsda_cv <- function(
           prd <- .predict_labels(m, X_tr[fold$test_idx, , drop = FALSE], K = K)
           balanced_accuracy(as.character(y_tr[fold$test_idx]), prd)
         }, error = function(e) {
-          # message(sprintf("    [inner_cv] K=%d error: %s", K, conditionMessage(e)))
           NA_real_
         })
       }, numeric(1L))
@@ -233,15 +221,10 @@ run_plsda_cv <- function(
           y_outer <- factor(os$y, levels = class_levels)
         }
 
-        if (classifier == "splsda") {
-          tuned   <- .tune_splsda(X_outer, y_outer, seed,
-                                  nrepeat_inner, n_inner_splits)
-          k_f     <- tuned$k_star
-          keepX_f <- tuned$keepX
-        } else {
-          inner_res <- .inner_cv(X_outer, y_outer)
-          k_f       <- inner_res$k_star
-          keepX_f   <- NA_integer_
+        tuned   <- .tune_splsda(X_outer, y_outer, seed,
+                                nrepeat_inner, n_inner_splits)
+        k_f     <- tuned$k_star
+        keepX_f <- tuned$keepX
         }
 
         model_f <- .fit_model(X_outer, y_outer, k_f, keepX = keepX_f)
@@ -267,7 +250,7 @@ run_plsda_cv <- function(
     nested_df   <- do.call(rbind, repeat_rows)
     nested_mean <- mean(nested_df$balanced_acc, na.rm = TRUE)
     nested_std  <- sd(nested_df$balanced_acc,   na.rm = TRUE)
-    cat(sprintf("[run_plsda_cv] nested CV (%d repeats × %d folds): %.3f ± %.3f\n",
+    cat(sprintf("[run_splsda_cv] nested CV (%d repeats × %d folds): %.3f ± %.3f\n",
                 nrepeat_cv, n_outer_splits, nested_mean, nested_std))
   }
 
@@ -284,27 +267,20 @@ run_plsda_cv <- function(
     y_cv   <- factor(os_all$y, levels = class_levels)
   }
 
-  if (classifier == "splsda") {
-    tuned_all  <- .tune_splsda(X_cv, y_cv, seed, nrepeat_final, n_folds_tuning)
-    best_k     <- tuned_all$k_star
-    best_keepX <- tuned_all$keepX
-    tune_res   <- tuned_all$tune_res
-    diag_keepX <- as.integer(tune_res$choice.keepX)   # full max_k vector
-    plot_k     <- length(diag_keepX)
-  } else {
-    inner_all  <- .inner_cv(X_cv, y_cv)
-    best_k     <- inner_all$k_star
-    best_keepX <- NULL
-    diag_keepX <- NULL
-    plot_k     <- min(.max_k(nrow(X_cv)), 5L)
-  }
+  tuned_all  <- .tune_splsda(X_cv, y_cv, seed, nrepeat_final, n_folds_tuning)
+  best_k     <- tuned_all$k_star
+  best_keepX <- tuned_all$keepX
+  tune_res   <- tuned_all$tune_res
+  diag_keepX <- as.integer(tune_res$choice.keepX)   # full max_k vector
+  plot_k     <- length(diag_keepX)
+  
   message(best_k)
   if(!is.null(k_final_fit) && !is.null(x_final_fit)) {
       final_model <- .fit_model(X_cv, y_cv, k_final_fit, x_final_fit)
   }
   else {
       final_model <- .fit_model(X_cv, y_cv, best_k,
-                                 keepX = if (classifier == "splsda") diag_keepX else NULL)
+                                 keepX = diag_keepX)
   }
 
   perf_final  <- perf(final_model, validation = "Mfold", folds = n_folds_tuning, nrepeat = nrepeat_final,
@@ -313,7 +289,7 @@ run_plsda_cv <- function(
   perf_final_range <- NULL
   if(isTRUE(compare_dists)) {
     final_model_range <- .fit_model(X_cv, y_cv, plot_k,
-                                    keepX = if (classifier == "splsda") diag_keepX else NULL)
+                                    keepX = diag_keepX)
     perf_final_range  <- perf(final_model_range, validation = "Mfold", folds = n_folds_tuning, nrepeat = nrepeat_final,
                               dist = dist_measure, progressBar = FALSE, seed = seed)
   }
@@ -329,11 +305,10 @@ run_plsda_cv <- function(
   list(
     model            = final_model,
     perf_final       = perf_final,
-    perf_final_comp  = if (compare_dists && classifier == "splsda") perf_final_range else NULL,
-    tune_res         = if (classifier == "splsda") tune_res else NULL,
+    perf_final_comp  = if (compare_dists) perf_final_range else NULL,
+    tune_res         = tune_res,
     predict_data     = predict_data,
     eval_tbl         = eval_tbl,
     nested_cv        = nested_df,
     label_map        = label_map
     )
-}

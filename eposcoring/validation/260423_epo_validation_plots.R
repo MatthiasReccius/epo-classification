@@ -12,6 +12,7 @@ library(ggnewscale)
 library(xtable)
 library(knitr)
 library(kableExtra)
+library(correctR)
 
 
 data_dir <- here("eposcoring/data")
@@ -669,11 +670,10 @@ plot_balanced_acc_diff(list(
   "DRoBERTa"            = drb_residual_tone
 ))
 
-
-
-
-library(correctR)
-
+###
+###
+###
+###
 # ---- shared: per-fold, per-class recall in long form
 recall_by_fold <- function(models, model_names = NULL) {
   labels <- model_names %||% names(models) %||%
@@ -767,7 +767,7 @@ wilcox_recall_by_class(list(
 
 wilcox_recall_by_class(list(
   "mBERT"               = mb_pure_cats,
-  "Deberta"         = deberta_bench_pure_cats
+  "Deberta"             = deberta_bench_pure_cats
 ))
 
 wilcox_recall_by_class(list(
@@ -847,17 +847,7 @@ plot_k_tuning <- function(
     geom_line(linewidth = 0.6) +
     geom_point(size = 6 + (size_adjust / 2), shape = 19) +
     geom_errorbar(width = 0.07, linetype = "solid", linewidth = 0.5) +
-    # Optimal points as large diamonds
-    # geom_point(data = optimal, 
-    #            aes(x = keepX, y = mean, color = comp),
-    #            size = 5, shape = 18, 
-    #            show.legend = FALSE,
-    #            inherit.aes = FALSE) + 
     scale_x_log10(breaks = df_tune$keepX, labels = df_tune$keepX) +
-    # scale_color_manual(
-    #   values = colorRampPalette(c("black", "cyan3"))(ncomp_plot),
-    #   name = "k"
-    # ) +
     scale_color_manual(
       values  = c(
         "1"   = "seagreen4",
@@ -1022,7 +1012,9 @@ score_space_mb_mixed_class   <- plot_score_space(fit = mb_mixed_class,
 ggsave(here("eposcoring", "data", "plots", "score_space_mb_mixed_class.pdf"), 
        plot = score_space_mb_mixed_class, width = 10, height = 8, units = "in")
 
-
+###
+###
+###
 ## Plot correlations----
 
 ## --- Recommended: correlation loadings on t_1 (replicates plotVar's quantity) ---
@@ -1739,4 +1731,3 @@ print(
   sanitize.text.function  = identity,   # underscores already escaped above
   file                    = here("eposcoring/data/tables", "deberta_zeroshot_label_maps_table.tex")
 )
-

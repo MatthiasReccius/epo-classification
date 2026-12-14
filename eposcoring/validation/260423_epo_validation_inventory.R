@@ -4,11 +4,6 @@
 # Emits a hand-built longtable: full control over escaping.
 # Output: pole_inventory_table.tex  (\input{} into Overleaf)
 #
-# Preamble requirements in your main document:
-#   \usepackage{booktabs}
-#   \usepackage{longtable}
-#   \usepackage{array}
-#   \usepackage{pdflscape}   % provides the landscape environment
 # ============================================================
 
 library(reticulate)
