@@ -1,0 +1,6 @@
+{
+  "argv": ["/usr/lib/R/bin/R", "--slave", "-e", "source('/workspaces/P_EPO_Scoring_claudecode/renv/activate.R'); IRkernel::main()", "--args", "{connection_file}"],
+  "env": {"RENV_PROJECT": "/workspaces/P_EPO_Scoring_claudecode"},
+  "display_name": "R (renv)",
+  "language": "R"
+}

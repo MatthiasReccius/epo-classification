@@ -12,7 +12,7 @@
     // R packages as binaries (r-cran-* = CRAN, r-bioc-* = Bioconductor)
     // tidyverse already includes dplyr, ggplot2, purrr, readr, tibble, tidyr
     "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
-      "packages": "r-cran-tidyverse,r-cran-caret,r-cran-correctr,r-cran-ggnewscale,r-cran-ggtext,r-cran-here,r-cran-jsonlite,r-cran-kableextra,r-cran-knitr,r-cran-reticulate,r-cran-twinning,r-cran-xtable,r-cran-yardstick,r-bioc-mixomics"
+      "packages": "r-cran-irkernel,r-cran-tidyverse,r-cran-caret,r-cran-correctr,r-cran-ggnewscale,r-cran-ggtext,r-cran-here,r-cran-jsonlite,r-cran-kableextra,r-cran-knitr,r-cran-reticulate,r-cran-twinning,r-cran-xtable,r-cran-yardstick,r-bioc-mixomics"
     },
  
     // Official Claude Code feature (publisher: Anthropic)
@@ -40,7 +40,7 @@
   "runArgs": ["--env-file", "${localWorkspaceFolder}/.env"],
  
   // Once after creation: install uv, then build .venv from pyproject.toml + uv.lock
-  "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && ~/.local/bin/uv sync",
+  "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && ~/.local/bin/uv sync && mkdir -p ~/.local/share/jupyter/kernels/ir && cp .devcontainer/r-kernel.json ~/.local/share/jupyter/kernels/ir/kernel.json",
  
   "customizations": {
     "vscode": {
