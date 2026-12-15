@@ -7,12 +7,11 @@
  
   "features": {
     // R via apt, with r2u = ready-made binaries for all CRAN packages (fast, no compiling)
-    "ghcr.io/rocker-org/devcontainer-features/r-apt:0": {},
+    "ghcr.io/rocker-org/devcontainer-features/r-apt:1.0.0": {},
  
-    // R packages as binaries (r-cran-* = CRAN, r-bioc-* = Bioconductor)
     // tidyverse already includes dplyr, ggplot2, purrr, readr, tibble, tidyr
     "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
-      "packages": "r-cran-irkernel,r-cran-tidyverse,r-cran-caret,r-cran-correctr,r-cran-ggnewscale,r-cran-ggtext,r-cran-here,r-cran-jsonlite,r-cran-kableextra,r-cran-knitr,r-cran-reticulate,r-cran-twinning,r-cran-xtable,r-cran-yardstick,r-bioc-mixomics"
+      "packages": "libpython3.12-dev,libglpk40,libglu1-mesa,libgl1"
     },
  
     // Official Claude Code feature (publisher: Anthropic)
@@ -25,13 +24,17 @@
     "ghcr.io/rocker-org/devcontainer-features/apt-packages"
   ],
  
-  // Keep the Claude Code login across rebuilds
+  // Keep Claude Code login and renv data across rebuilds
   "mounts": [
-    "source=claude-code-config,target=/home/vscode/.claude,type=volume"
+    "source=claude-code-config,target=/home/vscode/.claude,type=volume",
+    "source=renv-data,target=/home/vscode/.renv,type=volume"
   ],
  
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "RENV_PATHS_LIBRARY": "/home/vscode/.renv/library",
+    "RENV_PATHS_CACHE": "/home/vscode/.renv/cache",
+    "RENV_CONFIG_REPOS_OVERRIDE": "https://packagemanager.posit.co/cran/__linux__/noble/latest",
     // reticulate (R -> Python) uses the uv environment
     "RETICULATE_PYTHON": "${containerWorkspaceFolder}/.venv/bin/python"
   },
@@ -40,12 +43,13 @@
   "runArgs": ["--env-file", "${localWorkspaceFolder}/.env"],
  
   // Once after creation: install uv, then build .venv from pyproject.toml + uv.lock
-  "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && ~/.local/bin/uv sync && mkdir -p ~/.local/share/jupyter/kernels/ir && cp .devcontainer/r-kernel.json ~/.local/share/jupyter/kernels/ir/kernel.json",
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.renv && curl -LsSf https://astral.sh/uv/install.sh | sh && ~/.local/bin/uv sync && mkdir -p ~/.local/share/jupyter/kernels/ir && cp .devcontainer/r-kernel.json ~/.local/share/jupyter/kernels/ir/kernel.json && if [ -f renv.lock ]; then Rscript -e 'renv::restore(prompt = FALSE)'; fi",
  
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-python.python",
+        "ms-toolsai.jupyter",
         "REditorSupport.r"
       ]
     }
