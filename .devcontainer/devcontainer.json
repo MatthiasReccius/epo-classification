@@ -6,10 +6,9 @@
   "remoteUser": "vscode",
  
   "features": {
-    // R via apt, with r2u = ready-made binaries for all CRAN packages (fast, no compiling)
+    // R itself via apt (R packages via renv)
     "ghcr.io/rocker-org/devcontainer-features/r-apt:1.0.0": {},
  
-    // tidyverse already includes dplyr, ggplot2, purrr, readr, tibble, tidyr
     "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
       "packages": "libpython3.12-dev,libglpk40,libglu1-mesa,libgl1"
     },
@@ -18,12 +17,6 @@
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
  
-  // R must be set up before the R packages are installed
-  "overrideFeatureInstallOrder": [
-    "ghcr.io/rocker-org/devcontainer-features/r-apt",
-    "ghcr.io/rocker-org/devcontainer-features/apt-packages"
-  ],
- 
   // Keep Claude Code login and renv data across rebuilds
   "mounts": [
     "source=claude-code-config,target=/home/vscode/.claude,type=volume",
@@ -31,6 +24,7 @@
   ],
  
   "containerEnv": {
+    "PYTHONPATH": "${containerWorkspaceFolder}",
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
     "RENV_PATHS_LIBRARY": "/home/vscode/.renv/library",
     "RENV_PATHS_CACHE": "/home/vscode/.renv/cache",
