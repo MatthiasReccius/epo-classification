@@ -232,3 +232,40 @@ plot_corr_loadings <- function(model, inclusion_min = 0.1, inclusion_max = 1, si
     )
   p
 }
+
+###
+###
+###
+
+# Inference only: classify raw sentences with a fitted run_splsda_cv() object.
+# Replicates the feature construction of run_splsda_cv() (sections 2-3):
+# embed -> row-l2-normalize -> project onto polar-pair basis P -> row-l2-normalize.
+# `epo_dim` and `polar_emb_path` must be the ones the model was trained with.
+predict_sentences <- function(sentences, fit, epo_dim, polar_emb_path,
+                              dist = "centroids.dist") {
+  eval_lda <- reticulate::import_from_path("eval_lda_validation", here("eposcoring/scripts"))
+  np       <- reticulate::import("numpy")
+  
+  # Polar-pair projection basis (identical to run_splsda_cv, section 2)
+  polar_data <- np$load(polar_emb_path)
+  diff_mat   <- as.matrix(polar_data[["pos_embs"]]) - as.matrix(polar_data[["neg_embs"]])
+  P          <- sweep(diff_mat, 1, sqrt(rowSums(diff_mat^2)), "/")
+  
+  # Sentence embeddings (same pooling as embed_and_cache_cv_sentences)
+  embs <- eval_lda$`_embed_sentences`(as.list(sentences), epo_dim)
+  embs <- matrix(embs, nrow = length(sentences))
+  embs <- sweep(embs, 1, sqrt(rowSums(embs^2)), "/")
+  X    <- embs %*% t(P)
+  X    <- sweep(X, 1, sqrt(rowSums(X^2)), "/")
+  colnames(X) <- colnames(fit$model$X)
+  
+  # Predict with the final model's K components
+  K    <- fit$model$ncomp
+  pred <- predict(fit$model, newdata = X)
+  
+  tibble(
+    sentence = sentences,
+    class    = pred$class[[dist]][, K],
+    as_tibble(pred$variates, .name_repair = ~ paste0("t", seq_along(.x)))
+  )
+}

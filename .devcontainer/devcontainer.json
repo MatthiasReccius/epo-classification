@@ -10,7 +10,7 @@
     "ghcr.io/rocker-org/devcontainer-features/r-apt:1.0.0": {},
  
     "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
-      "packages": "libpython3.12-dev,libglpk40,libglu1-mesa,libgl1"
+      "packages": "libpython3.12-dev,libglpk40,libglu1-mesa,libgl1,libopenblas0-pthread"
     },
  
     // Official Claude Code feature (publisher: Anthropic)
