@@ -668,7 +668,6 @@ EPO_DIMENSIONS = {
             ((f"the effective interest rate on debt has fallen.", 0, 20),(f"the effective interest rate on debt has risen.", 0, 20)),
             ((f"warranty claims have decreased.", 0, 20),(f"warranty claims have increased.", 0, 20)),
             ((f"employee attrition has declined.", 0, 20),(f"employee attrition has risen.", 0, 20)),                       # ((f"The provision for credit losses has decreased.", 0, 20),(f"The provision for credit losses has increased.", 0, 20)),
-            # ((f"Cash flow was strong.", 0, 20),(f"Cash flow was weak.", 0, 20)),
     ],
 
             [
@@ -710,12 +709,6 @@ EPO_DIMENSIONS = {
             ((f"the company's {mask_token} is fantastic.", 0, 20),(f"the company's {mask_token} is worrying.", 0, 20)),
             ((f"our {mask_token} is strong.", 0, 20),(f"our {mask_token} is weak.", 0, 20)),
             ((f"our {mask_token} is resilient.", 0, 20),(f"our {mask_token} is fragile.", 0, 20)),             
-            # ((f"An optimistic stance is maintained.", 0, 20),(f"Conviction is lacking.", 0, 20)),
-            # ((f"We view stability.", 0, 20),(f"We view fragility.", 0, 20)),
-            # ((f"Our is solid.", 0, 20),(f"Our is not solid.", 0, 20)),
-            # ((f"is pleasing.", 0, 20),(f"is unpleasing.", 0, 20)),
-            # ((f"A comfortable position is maintained.", 0, 20),(f"An uncomfortable position is maintained.", 0, 20)),
-            # ((f"Encouragement is felt.", 0, 20),(f"Discouragement is felt.", 0, 20)),
             ],
             ],
         # Short labels for plots, parallel to polar_pairs (one inner list per polar_cat).
