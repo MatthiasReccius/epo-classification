@@ -16,13 +16,13 @@ source(here::here("eposcoring", "r", "utils.R"))
 # ---------------------------------------------------------------------------
 
 
-run_plsda_cv <- function(
+run_splsda_cv <- function(
   polar_emb_path,
   cv_emb_path,
   eval_tbl_path,
   polar_cats,
-  classifier,
   id_col,
+  classifier         = "splsda",
   compare_dists      = FALSE,
   dist_measure       = "centroids.dist",
   run_nested_cv      = TRUE,
@@ -105,6 +105,7 @@ run_plsda_cv <- function(
     colnames(X_cv) <- make.names(pair_names, unique = TRUE)
   } else {
     colnames(X_cv) <- paste0("X", seq_len(ncol(X_cv)))
+  }
   y_cv      <- factor(eval_tbl$true_cat, levels = class_levels)
 
 
@@ -225,7 +226,6 @@ run_plsda_cv <- function(
                                 nrepeat_inner, n_inner_splits)
         k_f     <- tuned$k_star
         keepX_f <- tuned$keepX
-        }
 
         model_f <- .fit_model(X_outer, y_outer, k_f, keepX = keepX_f)
         prd_f   <- .predict_labels(model_f, X_test, K = k_f)
@@ -311,4 +311,5 @@ run_plsda_cv <- function(
     eval_tbl         = eval_tbl,
     nested_cv        = nested_df,
     label_map        = label_map
-    )
+  )
+}
