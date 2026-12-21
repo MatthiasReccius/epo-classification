@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software or the polar pairs, please cite the accompanying preprint (https://doi.org/10.4419/96973422)."
+title: "EPO: Embedded Polarity Classification"
+type: software
+repository-code: "https://github.com/MatthiasReccius/epo-classification"
+authors:
+  - family-names: Reccius
+    given-names: Matthias
+    affiliation: "Ruhr University Bochum"
+    orcid: https://orcid.org/0000-0002-0716-0432
+keywords:
+  - Embedded Polarity Classification
+  - sentiment analysis
+  - semantic axes
+  - interpretable embeddings
+  - earnings calls 
+  - managerial tone
+  - NLP
+preferred-citation:
+  type: report
+  title: "EPO: Disentangling Sentiment Dimensions with Embedded Polarity Classification"
+  authors:
+    - family-names: Reccius
+      given-names: Matthias
+      affiliation: "Ruhr University Bochum"
+  institution:
+    name: "RWI – Leibniz-Institut für Wirtschaftsforschung"
+  collection-title: "Ruhr Economic Papers"
+  number: "1236"
+  year: 2026
+  doi: "10.4419/96973422"
