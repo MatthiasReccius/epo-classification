@@ -8,6 +8,9 @@ authors:
     given-names: Matthias
     affiliation: "Ruhr University Bochum"
     orcid: https://orcid.org/0000-0002-0716-0432
+commit: 3d26ab565c4956c8e3afb8cd89c05bd2e26255a9
+version: 0.1.0
+date-released: '2026-12-21'
 keywords:
   - Embedded Polarity Classification
   - sentiment analysis
