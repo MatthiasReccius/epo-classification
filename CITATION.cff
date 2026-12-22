@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or the polar pairs, please cite the accompanying preprint (https://doi.org/10.4419/96973422)."
 title: "EPO: Embedded Polarity Classification"
 type: software
+doi: "10.5281/zenodo.25523930"
 repository-code: "https://github.com/MatthiasReccius/epo-classification"
 authors:
   - family-names: Reccius
