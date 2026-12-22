@@ -45,6 +45,8 @@ The repository ships a [Dev Container](https://containers.dev/) configuration (`
 >
 > To classify your own sentences with the model, see [`epo_tutorial.ipynb`](epo_tutorial.ipynb).
 >
+> Results differ slightly from the preprint (balanced accuracy within 0.8 pp) because the model was refit in the Linux dev container, whose numerical libraries differ from the original Windows setup.
+>
 > A worked application on public data will follow.
 
 ## Polar pairs
